@@ -2,6 +2,9 @@
 .bc-inspector .di-main{display:flex;flex-direction:column;gap:0}.bc-inspector .di-preview{order:2}.bc-inspector .di-main h3{font-size:15px;margin:0 0 8px}.bc-inspector .di-main p{font-size:12px;margin:7px 0}.bc-inspector .di-main textarea[name=intent]{min-height:70px;height:70px}.bc-inspector .di-preview .di-video,.bc-inspector .di-preview>img,.bc-inspector .di-preview>svg{height:140px;max-height:140px;object-fit:contain}.bc-inspector .di-workbench .cm-panel{margin-bottom:10px}.bc-inspector .di-media-source,.bc-inspector .di-ref-peek{font-size:11px}.bc-inspector .di-candidates{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bc-inspector .di-candidates article{padding:7px;font-size:11px}.bc-inspector .di-candidates h4{font-size:12px;margin:5px 0}.bc-inspector .di-candidates .di-video{height:85px;object-fit:contain}.bc-flow-return{margin-bottom:6px}.bc-groups .active{border-color:#c4a4ff;background:#3a3047}
 
 /* Standalone canvas, inside the workspace shell. */
+html body.cimora-app .cm-shell.cm-canvas-editor {
+  grid-template-columns: minmax(0, 1fr);
+}
 html body.cimora-app .cm-shell.cm-canvas-preview > .cm-app-main {
   display: flex;
   flex-direction: column;

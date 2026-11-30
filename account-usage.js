@@ -195,6 +195,11 @@
   if(!S.save()){Object.assign(S.state,previous);throw Error('Could not save your plan. Try again.');}
   S.close();S.route('/app/settings');S.render();S.toast('Demo plan updated. No payment was made.');
  }
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.data?.type!=='cimora:canvas-open-plans')return;
+  const frame=document.querySelector('.cm-canvas-preview-frame');
+  if(frame&&event.source===frame.contentWindow)choosePlan();
+ });
  document.addEventListener('click',event=>{
   const choice=event.target.closest('[data-sa-plan]');
   if(choice){

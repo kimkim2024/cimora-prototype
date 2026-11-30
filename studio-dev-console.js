@@ -47,6 +47,7 @@
   });
   function updateRoute() {
     const path = location.hash.slice(1) || '/';
+    host.hidden = path.split('?')[0] === '/app/infinite-canvas';
     root.querySelector('#route').textContent = path;
     for (const link of nav.children) {
       if (link.href === location.href) link.setAttribute('aria-current','page');
@@ -61,4 +62,64 @@
   updateRoute();
   updateSize();
   document.body.append(host);
+
+  // Opt-in trace for clicks that disappear between the preview shell and the canvas.
+  if (new URLSearchParams(location.search).get('canvas-trace') !== '1') return;
+
+  const trace = document.createElement('output');
+  trace.id = 'canvas-input-trace';
+  trace.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:10001;max-width:94vw;padding:8px 12px;border-radius:8px;background:#222;color:#fff;font:12px/1.5 monospace;white-space:pre-wrap;pointer-events:none';
+  document.body.append(trace);
+  const shell = { down: 0, click: 0, target: '—', errors: 0 };
+  let canvas = { down: 0, click: 0, target: '—', errors: 0 };
+  let activeDocument;
+  let canvasListeners;
+  let elapsed = 0;
+
+  function describe(target) {
+    if (typeof target?.closest !== 'function') return '—';
+    const element = target.closest('button, a, iframe, [role="dialog"], .react-flow__node, .react-flow__pane, .canvas-modal-backdrop') || target;
+    const classes = [...element.classList].filter(name => /^(canvas-|react-flow__|cm-)/.test(name));
+    return classes.slice(0, 2).join('.') || element.tagName;
+  }
+
+  function watchInput(targetWindow, state, signal) {
+    const options = { capture: true, signal };
+    targetWindow.addEventListener('pointerdown', event => {
+      state.down++;
+      state.target = describe(event.target);
+    }, options);
+    targetWindow.addEventListener('click', () => state.click++, options);
+    targetWindow.addEventListener('error', event => {
+      if (event.target === targetWindow) state.errors++;
+    }, options);
+    targetWindow.addEventListener('unhandledrejection', () => state.errors++, options);
+  }
+
+  watchInput(window, shell);
+  function drawTrace() {
+    const frame = document.querySelector('.cm-canvas-preview-frame');
+    const frameDocument = frame?.contentDocument;
+    if (frameDocument !== activeDocument) {
+      canvasListeners?.abort();
+      activeDocument = frameDocument;
+      canvas = { down: 0, click: 0, target: '—', errors: 0 };
+      if (frameDocument) {
+        canvasListeners = new AbortController();
+        watchInput(frame.contentWindow, canvas, canvasListeners.signal);
+      }
+    }
+    const pane = frameDocument?.querySelector('.react-flow__pane');
+    const drag = !!frameDocument?.querySelector('.react-flow__pane.dragging, .react-flow__node.dragging, .react-flow__selection');
+    const modal = !!frameDocument?.querySelector('[aria-modal="true"]');
+    const rect = frame?.getBoundingClientRect();
+    const hit = rect && document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    trace.textContent = [
+      `Canvas trace ${elapsed++} | frame ${pane ? 'ready' : 'loading'} | overlay ${modal ? 'modal' : describe(hit)} | drag ${drag ? 'on' : 'off'}`,
+      `Shell  down ${shell.down} click ${shell.click} err ${shell.errors} | ${shell.target}`,
+      `Canvas down ${canvas.down} click ${canvas.click} err ${canvas.errors} | ${canvas.target}`,
+    ].join('\n');
+  }
+  drawTrace();
+  window.setInterval(drawTrace, 350);
 })();

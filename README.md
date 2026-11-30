@@ -2,6 +2,8 @@
 
 A static, framework-free prototype of the Cimora studio: the public site, the creation space (`#/app`), the My Projects glass-folder cards, and the design system that keeps them consistent.
 
+> 无限画布的 Codex 内嵌预览崩溃仍在排查中。复现步骤和已验证范围见 [无限画布预览交接](CANVAS-PREVIEW-HANDOFF.md)。
+
 ## 快速开始 / Quick start
 
 仓库里现在有两套东西，都要在本地跑起来看：

@@ -156,7 +156,7 @@
   } catch {
    return;
   }
-  if(['video','script','comic','create','canvas'].includes(S.context?.parts[1])){
+  if(['video','script','comic','create','canvas','infinite-canvas'].includes(S.context?.parts[1])){
    // Other editor tabs remember their own resume URL. Rebuilding this editor
    // would write our URL back and trigger another round of storage events.
    return;

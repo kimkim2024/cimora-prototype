@@ -67,11 +67,13 @@ SOFTWARE.
   function shell(content,context){
     const p=context.path,creation=p.startsWith('/app/create/')||p.startsWith('/app/canvas/');
     const canvasPreview=p==='/app/infinite-canvas';
+    const canvasEditor=canvasPreview&&context.params.get('view')!=='projects';
+    if(canvasEditor)return `<div class="cm-shell cm-canvas-preview cm-canvas-editor"><div class="cm-app-main"><main class="cm-main">${content}</main></div></div>`;
     const items=[['home','Creation Space','/app'],['projects','My Projects','/app/projects'],['assets','Asset Library','/app/assets'],['tasks','Tasks & Orchestration','/app/tasks'],['tools','Creative Tools','/app/tools'],['exports','Export & Delivery','/app/exports'],['trash','Trash','/app/trash']];
     const discover=[['community','Showcase','/app/community'],['market','Market','/app/market']];
     const nav=items=>items.map(([ic,t,to])=>link(`<span class="cm-nav-icon" aria-hidden="true">${icons[ic]}</span><span class="cm-nav-text">${t}</span>`,to,'cm-nav-item '+(p===to||to!=='/app'&&p.startsWith(to+'/')?'active':'')).replace('<a ',`<a aria-label="${E(t)}" title="${E(t)}" `)).join('');
     const defaultTopActions=`${/^\/app\/(projects|video|comic|script|canvas|create)(\/|$)/.test(p)?'':'<span class="cm-saved"><i></i> Saved to this device</span>'}${link('◷','/app/tasks','cm-icon-button')}${link('✦ '+M.db.wallet,'/app/wallet','cm-credit-pill')}<span class="cm-avatar small">M</span>`;
-    const topActions=canvasPreview?(context.params.get('view')==='projects'?link('Open Canvas','/app/infinite-canvas','cm-button ghost'):link('Canvas Projects','/app/infinite-canvas?view=projects','cm-button ghost'))
+    const topActions=canvasPreview?link('Open Canvas','/app/infinite-canvas','cm-button ghost')
       :p==='/app/projects'?(C.projectLibrary?.tools()??defaultTopActions)
       :p==='/app/assets'?(window.StudioLibrary?.topActions(context)??defaultTopActions):defaultTopActions;
     const walletValue=Number(M.db.wallet)||0,{allowance:creditAllowance,percent:gaugePct}=creditGauge(walletValue),creditPct=Math.round(gaugePct),accountName=S.state.user?.name||'My Creative Universe',accountPlan=S.state.plan||'Free';
